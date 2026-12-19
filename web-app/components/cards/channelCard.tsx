@@ -44,7 +44,7 @@ export function ChannelCard(props: ChannelCardProps) {
                             <For each={props.channel.leagues} keyed={league => league.id}>
                                 {(league) => (
                                     <span class="bg-[#383044] text-[#d4baf7] py-1 px-3 rounded-md">
-                                    {league.name}
+                                    {league().name}
                                 </span>
                                 )}
                             </For>
