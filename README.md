@@ -32,7 +32,7 @@ Specially League of Legends Esports with an integration for the official Leagues
 ## Deploy via container image
 
 ```zsh
-podman run ghcr.io/luca-naujoks/jellyfin-lolesports-streams -p 9090:80
+podman run ghcr.io/luca-naujoks/jellytv-bridge -p 9090:80
 ```
 
 ## Deploy via Compose
@@ -40,7 +40,7 @@ podman run ghcr.io/luca-naujoks/jellyfin-lolesports-streams -p 9090:80
 ```yml
 jellyTv-Bridge:
   container_name: jellyTv-Bridge
-  image: ghcr.io/luca-naujoks/jellyfin-lolesports-streams
+  image: ghcr.io/luca-naujoks/jellytv-bridge
   volumes:
     - ./<path to persistant storage>:/app/db
   

@@ -1,4 +1,4 @@
-import {createEffect, createMemo, createSignal, createStore, For, onSettled, Show} from "solid-js";
+import {createEffect, createMemo, createSignal, createStore, For, onSettled, Show, untrack} from "solid-js";
 import "./channelForm.css";
 import {jellyTvAPI} from "../../src/lib/api/client";
 import {IChannel, ILeague} from "../../src/interfaces";
@@ -6,34 +6,43 @@ import {FormHeader, FormIconSection, FormTextInput} from "./components";
 
 interface ChannelFormProps {
     channel?: IChannel;
-    onSave: (channel: IChannel) => Promise<void>;
     onClose: () => void;
+    refetchChannels: () => void
 }
 
 export function ChannelForm(props: ChannelFormProps) {
-    const isEditing = () => props.channel !== undefined;
+    const initialChannel: IChannel | undefined = untrack(() => props.channel);
+    const isEditing = initialChannel !== undefined;
     const [saving, setSaving] = createSignal(false);
     const [error, setError] = createSignal("");
 
     const leagues = createMemo(() => jellyTvAPI.getLeagues())
     const channelProvider = createMemo(() => jellyTvAPI.getChannelProvider())
 
-    const [channel, setChannel] = createStore<IChannel>(props.channel ?? {
+    const [channel, setChannel] = createStore<IChannel>(initialChannel ?? {
         id: "",
         name: "",
         provider: "",
         language: "",
         leagues: [],
         icon_url: "",
-    })
+    });
+
+    const selectedLeagueIds = createMemo(() =>
+        new Set(channel.leagues?.map(league => league.id) ?? [])
+    );
 
     function toggleLeague(league: ILeague) {
         setChannel((s) => {
-            const leagues = s.leagues ?? [];
+            const index: number = s.leagues.findIndex((l: ILeague) => l.id === league.id)
 
-            s.leagues = leagues.some(l => l.id === league.id)
-                ? leagues.filter(l => l.id !== league.id)
-                : [...leagues, league]
+            if (index === -1) {
+                selectedLeagueIds().add(league.id)
+                s.leagues.push(league)
+            } else {
+                selectedLeagueIds().delete(league.id)
+                s.leagues.splice(index, 1)
+            }
         })
     }
 
@@ -49,14 +58,23 @@ export function ChannelForm(props: ChannelFormProps) {
         setError("");
 
         try {
-            await props.onSave(channel);
+            isEditing ? await jellyTvAPI.updateChannel(channel)
+                : await jellyTvAPI.createChannel(channel)
         } catch (err) {
             setError(
                 err instanceof Error ? err.message : "Failed to save channel."
             );
         } finally {
             setSaving(false);
+            props.refetchChannels()
+            props.onClose()
         }
+    }
+
+    async function handleDelete() {
+        await jellyTvAPI.deleteChannel(channel.id)
+        props.refetchChannels()
+        props.onClose()
     }
 
     function closeOnOutsideClick(event: MouseEvent) {
@@ -67,9 +85,8 @@ export function ChannelForm(props: ChannelFormProps) {
 
     createEffect(
         () => channel.id.trim(),
-
         (id: string) => {
-            if (!isEditing()) {
+            if (isEditing) {
                 return
             }
 
@@ -102,7 +119,7 @@ export function ChannelForm(props: ChannelFormProps) {
     )
 
     onSettled(() => {
-        if (!isEditing()) {
+        if (!isEditing) {
             setChannel((s) => {
                 s.provider = channelProvider()[0]
                 s.language = "en"
@@ -130,7 +147,7 @@ export function ChannelForm(props: ChannelFormProps) {
                             onInput={(v) => setChannel((s) => {
                                 s.id = v
                             })}
-                            disabled={isEditing()}
+                            disabled={isEditing}
                             placeholder="riotgames"
                         />
                         <FormTextInput
@@ -151,12 +168,11 @@ export function ChannelForm(props: ChannelFormProps) {
                                 onChange={(event) => setChannel((s) => {
                                     s.provider = event.currentTarget.value
                                 })}
-                                disabled={isEditing()}
                             >
                                 <For each={channelProvider()}>
                                     {(option, index) =>
                                         <option value={option}
-                                                defaultSelected={!isEditing() && index() == 0}>{option}
+                                                defaultSelected={!isEditing && index() == 0}>{option}
                                         </option>}
                                 </For>
                             </select>
@@ -186,17 +202,17 @@ export function ChannelForm(props: ChannelFormProps) {
                             <p>Select leagues usually broadcasted by this channel</p>
 
                             <div class="channel-form__league-list">
-                                <For each={leagues()}>
+                                <For each={leagues()} keyed={league => league.id}>
                                     {(league) => (
                                         <label class="channel-form__league">
                                             <input
                                                 type="checkbox"
-                                                checked={channel.leagues?.some(l => l.id === league.id) ?? false}
-                                                onChange={() => toggleLeague(league)}
+                                                checked={selectedLeagueIds().has(league().id)}
+                                                onChange={() => toggleLeague(league())}
                                             />
-                                            <span>{league.name}</span>
+                                            <span>{league().name}</span>
                                             <span class="channel-form__league-region">
-                                          {league.region}
+                                          {league().region}
                                         </span>
                                         </label>
                                     )}
@@ -214,6 +230,14 @@ export function ChannelForm(props: ChannelFormProps) {
                     <div class="channel-form__actions">
                         <button
                             type="button"
+                            class="channel-form__delete mr-auto"
+                            onClick={handleDelete}
+                            disabled={!isEditing}
+                        >
+                            Delete
+                        </button>
+                        <button
+                            type="button"
                             class="channel-form__cancel"
                             onClick={props.onClose}
                         >
@@ -227,7 +251,7 @@ export function ChannelForm(props: ChannelFormProps) {
                         >
                             {saving()
                                 ? "Saving..."
-                                : isEditing()
+                                : isEditing
                                     ? "Save changes"
                                     : "Create channel"}
                         </button>
