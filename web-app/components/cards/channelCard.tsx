@@ -41,7 +41,7 @@ export function ChannelCard(props: ChannelCardProps) {
                     <div class="flex flex-wrap gap-2">
                         <Show when={props.channel.leagues?.length}
                               fallback={<span class="text-[#858590]">No leagues assigned</span>}>
-                            <For each={props.channel.leagues}>
+                            <For each={props.channel.leagues} keyed={league => league.id}>
                                 {(league) => (
                                     <span class="bg-[#383044] text-[#d4baf7] py-1 px-3 rounded-md">
                                     {league.name}

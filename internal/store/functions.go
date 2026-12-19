@@ -19,7 +19,8 @@ func (s *Store) GetAll() []types.Channel {
 	defer func(rows *sql.Rows) {
 		err = rows.Close()
 		if err != nil {
-			fmt.Printf("ERROR - %s", err.Error())
+			fmt.Println("[SQLite] Error on rows.Close()")
+			fmt.Printf("[SQLite] - %s\n", err.Error())
 		}
 	}(rows)
 
@@ -92,14 +93,11 @@ func (s *Store) Update(channel types.Channel) error {
 		return err
 	}
 	defer func(tx *sql.Tx) {
-		err = tx.Rollback()
-		if err != nil {
-			fmt.Printf("ERROR - %s", err.Error())
-		}
+
 	}(tx)
 
-	updateChannel := "UPDATE channels SET name = ?, language = ?, icon_url = ? WHERE id = ?"
-	_, err = tx.Exec(updateChannel, channel.Name, channel.Language, channel.IconUrl, channel.ID)
+	updateChannel := "UPDATE channels SET name = ?, language = ?, icon_url = ?, provider= ? WHERE id = ?"
+	_, err = tx.Exec(updateChannel, channel.Name, channel.Language, channel.IconUrl, channel.Provider, channel.ID)
 	if err != nil {
 		return err
 	}
@@ -126,6 +124,12 @@ func (s *Store) Update(channel types.Channel) error {
 
 	err = tx.Commit()
 	if err != nil {
+		txErr := tx.Rollback()
+		if txErr != nil {
+			fmt.Println("[SQLite] Error on tx.Rollback()")
+			fmt.Printf("[SQLite] - %s\n", txErr.Error())
+			return txErr
+		}
 		return err
 	}
 
@@ -151,9 +155,10 @@ func getLeagues(s *sql.DB, channelId string) ([]types.League, error) {
 		return nil, err
 	}
 	defer func(rows *sql.Rows) {
-		err := rows.Close()
+		err = rows.Close()
 		if err != nil {
-			fmt.Printf("ERROR - %s", err.Error())
+			fmt.Println("[SQLite] Error on rows.Close()")
+			fmt.Printf("ERROR - %s\n", err.Error())
 		}
 	}(rows)
 

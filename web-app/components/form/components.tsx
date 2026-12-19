@@ -1,11 +1,11 @@
 import {Show} from "solid-js";
 
-export function FormHeader(props: { isEditing: () => boolean, onClose: () => void }) {
+export function FormHeader(props: { isEditing: boolean, onClose: () => void }) {
     return (
         <>
             <div>
                 <h2 id="channel-form-title">
-                    {props.isEditing() ? "Edit channel" : "Create channel"}
+                    {props.isEditing ? "Edit channel" : "Create channel"}
                 </h2>
                 <p>Configure your live TV broadcaster</p>
             </div>

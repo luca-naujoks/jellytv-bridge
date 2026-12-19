@@ -83,7 +83,8 @@
 .channel-form select {
     box-sizing: border-box;
     width: 100%;
-    padding: 11px 12px;
+    height: 40px;
+    padding: 0 12px;
 
     background: #303139;
     border: 1px solid #484952;
@@ -191,6 +192,12 @@
     border: 1px solid #51515b;
 }
 
+.channel-form__delete {
+    background: #492b32;
+    color: #efa0a8;
+    border: 1px solid #78434d;
+}
+
 .channel-form__save {
     background: #8b6db5;
     color: white;
@@ -202,6 +209,17 @@
 }
 
 .channel-form__save:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.channel-form__delete:hover {
+    background: #60343e;
+    color: #ffc0c6;
+    border-color: #995460;
+}
+
+.channel-form__delete:disabled {
     opacity: 0.5;
     cursor: not-allowed;
 }

@@ -30,19 +30,10 @@ export default function App() {
         setEditingChannel(undefined);
     }
 
-    async function saveChannel(channel: IChannel) {
-        const editing = editingChannel() !== undefined;
-
-        editing ? await jellyTvAPI.updateChannel(channel) : await jellyTvAPI.createChannel(channel)
-
-        await refresh(channels)
-        closeForm();
-    }
-
     return (
         <main class="flex bg-[#282c34] min-h-screen text-white">
             <section class="channels-page">
-                <h1 class={"text-4xl font-semibold my-4"}>Jellyfin LoL Esports Bridge</h1>
+                <h1 class={"text-4xl font-semibold my-4"}>JellyTV Bridge</h1>
 
                 <div id={"header"} class="flex justify-between items-center gap-4 mb-6">
                     <div>
@@ -50,15 +41,17 @@ export default function App() {
                         <span class={"text-[#a1a1ad]"}>Manage your live TV broadcasters</span>
                     </div>
 
-                    <span>{channels()?.length} channels</span>
+                    <Loading fallback={<span>0 channel</span>}>
+                        <span>{channels()?.length} channel</span>
+                    </Loading>
                 </div>
 
                 <div class="channels-grid">
-                    <Loading on={channels()}>
-                        <For each={channels()}>
+                    <Loading>
+                        <For each={channels()} keyed={channel => channel.id}>
                             {(channel) => (
                                 <ChannelCard
-                                    channel={channel}
+                                    channel={channel()}
                                     onEdit={onEdit}
                                 />
                             )}
@@ -71,7 +64,7 @@ export default function App() {
             <Show when={formOpen()}>
                 <ChannelForm
                     channel={editingChannel()}
-                    onSave={saveChannel}
+                    refetchChannels={() => refresh(channels)}
                     onClose={closeForm}
                 />
             </Show>
