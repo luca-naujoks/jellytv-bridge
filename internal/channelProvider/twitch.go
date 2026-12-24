@@ -2,7 +2,6 @@ package channelProvider
 
 import (
 	"context"
-	"fmt"
 	"jellytv-bridge/internal/apis"
 	"jellytv-bridge/internal/store"
 	"jellytv-bridge/internal/types"
@@ -43,17 +42,21 @@ func (t TwitchProvider) GetEvents(channel string) ([]types.ProgramEntry, error) 
 		return nil, err
 	}
 
+	if twitchChannel.LiveSteam == nil {
+		return nil, err
+	}
+
 	now := time.Now()
 	start := time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, now.Location())
 
 	program := types.ProgramEntry{
 		Channel:     channel,
-		Start:       start,
+		Start:       twitchChannel.LiveSteam.CreatedAt,
 		Stop:        start.AddDate(0, 0, 1),
-		Title:       fmt.Sprintf("%s´s Live Channel", twitchChannel.DisplayName),
-		SubTitle:    twitchChannel.Description,
-		Description: "This Stream will be only available once the Person behind it is actually live",
-		Category:    "Twitch Live TV",
+		Title:       twitchChannel.LiveSteam.Title,
+		SubTitle:    "",
+		Description: twitchChannel.Description,
+		Category:    twitchChannel.LiveSteam.StreamType,
 		IconURL:     twitchChannel.ProfileImageURL,
 		Images: []types.ProgramImage{
 			{
