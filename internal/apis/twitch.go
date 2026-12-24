@@ -36,12 +36,13 @@ type TwitchChannel struct {
 }
 
 type TwitchLiveStream struct {
-	ID           string    `json:"id"`
-	Title        string    `json:"title"`
-	StreamType   string    `json:"type"`
-	ViewersCount int       `json:"viewersCount"`
-	CreatedAt    time.Time `json:"createdAt"`
-	Game         *struct {
+	ID              string    `json:"id"`
+	Title           string    `json:"title"`
+	PreviewImageURL string    `json:"previewImageURL"`
+	StreamType      string    `json:"type"`
+	ViewersCount    int       `json:"viewersCount"`
+	CreatedAt       time.Time `json:"createdAt"`
+	Game            *struct {
 		Name string `json:"name"`
 	} `json:"game"`
 }
@@ -130,7 +131,7 @@ func (c TwitchClient) GetTwitchChannel(ctx context.Context, channel string) (Twi
 	}
 
 	payload := map[string]any{
-		"query": fmt.Sprintf("query { user(login: \"%s\") { id login displayName description offlineImageURL bannerImageURL profileImageURL(width: 300) stream { id title type viewersCount createdAt game {name}} } }", channel),
+		"query": fmt.Sprintf("query { user(login: \"%s\") { id login displayName description offlineImageURL bannerImageURL profileImageURL(width: 300) stream { id title previewImageURL(width:1920 height:1080) type viewersCount createdAt game {name}} } }", channel),
 	}
 
 	err := c.postGraphQL(ctx, payload, &response)
