@@ -46,31 +46,59 @@ func (t TwitchProvider) GetEvents(channel string) ([]types.ProgramEntry, error) 
 	now := time.Now()
 	start := time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, now.Location())
 
-	program := types.ProgramEntry{
-		Channel:     channel,
-		Start:       start,
-		Stop:        start.AddDate(0, 0, 1),
-		Title:       fmt.Sprintf("%s´s Live Channel", twitchChannel.DisplayName),
-		SubTitle:    twitchChannel.Description,
-		Description: "This Stream will be only available once the Person behind it is actually live",
-		Category:    "Twitch Live TV",
-		IconURL:     twitchChannel.ProfileImageURL,
-		Images: []types.ProgramImage{
-			{
-				Type:   "backdrop",
-				Size:   3,
-				Orient: "L",
-				URL:    twitchChannel.OfflineImageURL,
-			}, {
-				Type:   "still",
-				Size:   3,
-				Orient: "L",
-				URL:    twitchChannel.OfflineImageURL,
+	if twitchChannel.LiveSteam == nil {
+		offlineProgram := types.ProgramEntry{
+			Channel:     channel,
+			Start:       start,
+			Stop:        start.AddDate(0, 0, 1),
+			Title:       fmt.Sprintf("%s is Currently Offline", twitchChannel.DisplayName),
+			SubTitle:    "",
+			Description: fmt.Sprintf("%s is currently offline feel free to check in later", twitchChannel.DisplayName),
+			Category:    "",
+			IconURL:     twitchChannel.OfflineImageURL,
+			Images: []types.ProgramImage{
+				{
+					Type:   "backdrop",
+					Size:   3,
+					Orient: "L",
+					URL:    twitchChannel.OfflineImageURL,
+				}, {
+					Type:   "still",
+					Size:   3,
+					Orient: "L",
+					URL:    twitchChannel.OfflineImageURL,
+				},
 			},
-		},
-	}
+		}
 
-	programEntries = append(programEntries, program)
+		programEntries = append(programEntries, offlineProgram)
+	} else {
+		onlineProgram := types.ProgramEntry{
+			Channel:     channel,
+			Start:       twitchChannel.LiveSteam.CreatedAt,
+			Stop:        start.AddDate(0, 0, 1),
+			Title:       twitchChannel.LiveSteam.Title,
+			SubTitle:    "",
+			Description: twitchChannel.Description,
+			Category:    twitchChannel.LiveSteam.StreamType,
+			IconURL:     twitchChannel.LiveSteam.PreviewImageURL,
+			Images: []types.ProgramImage{
+				{
+					Type:   "backdrop",
+					Size:   3,
+					Orient: "L",
+					URL:    twitchChannel.OfflineImageURL,
+				}, {
+					Type:   "still",
+					Size:   3,
+					Orient: "L",
+					URL:    twitchChannel.OfflineImageURL,
+				},
+			},
+		}
+
+		programEntries = append(programEntries, onlineProgram)
+	}
 
 	return programEntries, nil
 }

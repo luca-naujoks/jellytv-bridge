@@ -11,6 +11,7 @@ import (
 	"net/http"
 	"net/url"
 	"strings"
+	"time"
 )
 
 type TwitchClient struct {
@@ -31,6 +32,19 @@ type TwitchChannel struct {
 	OfflineImageURL string `json:"offline_image_url"`
 	BannerImageURL  string `json:"banner_image_url"`
 	ProfileImageURL string `json:"profile_image_url"`
+	LiveSteam       *TwitchLiveStream
+}
+
+type TwitchLiveStream struct {
+	ID              string    `json:"id"`
+	Title           string    `json:"title"`
+	PreviewImageURL string    `json:"previewImageURL"`
+	StreamType      string    `json:"type"`
+	ViewersCount    int       `json:"viewersCount"`
+	CreatedAt       time.Time `json:"createdAt"`
+	Game            *struct {
+		Name string `json:"name"`
+	} `json:"game"`
 }
 
 type playbackToken struct {
@@ -101,12 +115,13 @@ func (c TwitchClient) GetTwitchChannel(ctx context.Context, channel string) (Twi
 	var response struct {
 		Data struct {
 			User *struct {
-				Login           string `json:"login"`
-				DisplayName     string `json:"displayName"`
-				Description     string `json:"description"`
-				OfflineImageURL string `json:"offlineImageURL"`
-				BannerImageURL  string `json:"bannerImageURL"`
-				ProfileImageURL string `json:"profileImageURL"`
+				Login           string            `json:"login"`
+				DisplayName     string            `json:"displayName"`
+				Description     string            `json:"description"`
+				OfflineImageURL string            `json:"offlineImageURL"`
+				BannerImageURL  string            `json:"bannerImageURL"`
+				ProfileImageURL string            `json:"profileImageURL"`
+				Stream          *TwitchLiveStream `json:"stream"`
 			} `json:"user"`
 		} `json:"data"`
 		Extensions struct {
@@ -116,7 +131,7 @@ func (c TwitchClient) GetTwitchChannel(ctx context.Context, channel string) (Twi
 	}
 
 	payload := map[string]any{
-		"query": fmt.Sprintf("query { user(login: \"%s\") { id login displayName description offlineImageURL bannerImageURL profileImageURL(width: 300) } }", channel),
+		"query": fmt.Sprintf("query { user(login: \"%s\") { id login displayName description offlineImageURL bannerImageURL profileImageURL(width: 300) stream { id title previewImageURL(width:1920 height:1080) type viewersCount createdAt game {name}} } }", channel),
 	}
 
 	err := c.postGraphQL(ctx, payload, &response)
@@ -131,9 +146,11 @@ func (c TwitchClient) GetTwitchChannel(ctx context.Context, channel string) (Twi
 	return TwitchChannel{
 		Login:           response.Data.User.Login,
 		DisplayName:     response.Data.User.DisplayName,
+		Description:     response.Data.User.Description,
 		OfflineImageURL: response.Data.User.OfflineImageURL,
 		BannerImageURL:  response.Data.User.BannerImageURL,
 		ProfileImageURL: response.Data.User.ProfileImageURL,
+		LiveSteam:       response.Data.User.Stream,
 	}, nil
 }
 
