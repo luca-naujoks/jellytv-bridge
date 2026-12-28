@@ -4,7 +4,8 @@ import (
 	"context"
 	"fmt"
 	"jellytv-bridge/internal/apis"
-	"jellytv-bridge/internal/store"
+	"jellytv-bridge/internal/cache"
+	"jellytv-bridge/internal/database"
 	"jellytv-bridge/internal/types"
 	"net/http"
 	"time"
@@ -15,11 +16,11 @@ type LoLEsportsProvider struct {
 	CacheTTL         time.Duration
 	TwitchClient     *apis.TwitchClient
 	LolEsportsClient *apis.LolEsportsClient
-	Store            *store.Store
-	Cache            *store.Cache
+	Store            *database.Store
+	Cache            *cache.Cache
 }
 
-func NewLoLEsportsProvider(client *http.Client, config types.MainConfig, channelStore *store.Store) LoLEsportsProvider {
+func NewLoLEsportsProvider(client *http.Client, config types.MainConfig, channelStore *database.Store) LoLEsportsProvider {
 	LoLEsportsClient := apis.NewRiotClient(client, apis.LolEsportsConfig{
 		BaseUrl: config.LolEsportsApiUrl,
 		Secret:  config.LolEsportsSecret,
@@ -36,7 +37,7 @@ func NewLoLEsportsProvider(client *http.Client, config types.MainConfig, channel
 		Store:            channelStore,
 		ApplicationUrl:   config.ApplicationUrl,
 		CacheTTL:         config.CacheTTL,
-		Cache:            &store.Cache{},
+		Cache:            &cache.Cache{},
 	}
 }
 

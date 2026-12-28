@@ -1,9 +1,10 @@
-package store
+package database
 
 import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"io/fs"
 	"jellytv-bridge/internal/types"
 	"os"
 	"path/filepath"
@@ -16,7 +17,7 @@ type Store struct {
 	Events []types.LeagueEvent
 }
 
-func NewSqliteStore(dsn string) (*Store, error) {
+func NewSqliteStore(dsn string, migrations fs.FS) (*Store, error) {
 	dir := filepath.Dir(dsn)
 	err := os.MkdirAll(dir, 0755)
 	if err != nil {
@@ -33,7 +34,7 @@ func NewSqliteStore(dsn string) (*Store, error) {
 		return nil, fmt.Errorf("failed to open database: %w", err)
 	}
 
-	err = pingTestDatabase(database)
+	err = database.Ping()
 	if err != nil {
 		return nil, err
 	}
@@ -43,12 +44,17 @@ func NewSqliteStore(dsn string) (*Store, error) {
 		return nil, err
 	}
 
-	return &Store{db: database}, nil
-}
+	migrationManager, err := NewMigrationManager(database, migrations)
+	if err != nil {
+		return nil, err
+	}
 
-func pingTestDatabase(db *sql.DB) error {
-	err := db.Ping()
-	return err
+	err = migrationManager.migrationCheck()
+	if err != nil {
+		return nil, err
+	}
+
+	return &Store{db: database}, nil
 }
 
 func initTables(db *sql.DB) error {
@@ -60,21 +66,21 @@ func initTables(db *sql.DB) error {
 	sqlStatements :=
 		[]string{
 			`CREATE TABLE IF NOT EXISTS channels (
-				id TEXT PRIMARY KEY,
-				name     TEXT NOT NULL,
-                language TEXT,
-                provider TEXT,
-                icon_url TEXT
-    );`,
+                                        id TEXT PRIMARY KEY,
+                                        name     TEXT NOT NULL,
+                                        language TEXT,
+                                        provider TEXT,
+                                        icon_url TEXT
+);`,
 			`CREATE TABLE IF NOT EXISTS channel_leagues (
-				channel_id TEXT NOT NULL,
-				league_id TEXT NOT NULL,
-    
-    			PRIMARY KEY (channel_id, league_id),
-    			
-                FOREIGN KEY (channel_id) REFERENCES channels(id) ON DELETE CASCADE,
-                FOREIGN KEY (league_id) REFERENCES leagues(id) ON DELETE CASCADE
-    );`,
+                                               channel_id TEXT NOT NULL,
+                                               league_id TEXT NOT NULL,
+
+                                               PRIMARY KEY (channel_id, league_id),
+
+                                               FOREIGN KEY (channel_id) REFERENCES channels(id) ON DELETE CASCADE,
+                                               FOREIGN KEY (league_id) REFERENCES leagues(id) ON DELETE CASCADE
+);`,
 			`CREATE TABLE IF NOT EXISTS leagues (
 				id TEXT PRIMARY KEY,
 				slug     TEXT,

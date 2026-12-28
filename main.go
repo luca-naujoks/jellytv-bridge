@@ -3,9 +3,11 @@ package main
 import (
 	"embed"
 	"fmt"
+	"io/fs"
 	"jellytv-bridge/internal/apis"
+	"jellytv-bridge/internal/cache"
 	"jellytv-bridge/internal/channelProvider"
-	"jellytv-bridge/internal/store"
+	"jellytv-bridge/internal/database"
 	"jellytv-bridge/internal/types"
 	"jellytv-bridge/internal/webServer"
 	"net/http"
@@ -38,7 +40,11 @@ func main() {
 	}
 
 	fmt.Print("Creating New SQliteStore...")
-	SQLStore, err := store.NewSqliteStore(dsn)
+	dbMigrations, err := fs.Sub(assets, "assets/migrations")
+	if err != nil {
+		panic(err.Error())
+	}
+	SQLStore, err := database.NewSqliteStore(dsn, dbMigrations)
 	if err != nil {
 		panic(err)
 	}
@@ -65,7 +71,7 @@ func main() {
 		}),
 		ChannelProvider: chProvider,
 		Store:           SQLStore,
-		Cache:           store.Cache{},
+		Cache:           cache.Cache{},
 		Config: webServer.RouterConfig{
 			ApplicationUrl: config.ApplicationUrl,
 			CacheTTL:       config.CacheTTL,

@@ -21,12 +21,13 @@ type Team struct {
 }
 
 type Channel struct {
-	ID       string   `json:"id"`       // Required
-	Name     string   `json:"name"`     // Required
-	Provider string   `json:"provider"` // Required --> Twitch Live / LoLEsports
-	Leagues  []League `json:"leagues"`  // only present for LoLEsports Provider
-	Language string   `json:"language"`
-	IconUrl  string   `json:"icon_url"`
+	ID        string   `json:"id"` // Required
+	LoginName string   `json:"login_name"`
+	Name      string   `json:"name"`     // Required
+	Provider  string   `json:"provider"` // Required --> Twitch Live / LoLEsports
+	Leagues   []League `json:"leagues"`  // only present for LoLEsports Provider
+	Language  string   `json:"language"`
+	IconUrl   string   `json:"icon_url"`
 }
 
 type League struct {

@@ -7,9 +7,11 @@ import (
 	"fmt"
 	"io/fs"
 	"jellytv-bridge/internal/apis"
+	"jellytv-bridge/internal/cache"
 	"jellytv-bridge/internal/channelProvider"
-	"jellytv-bridge/internal/store"
+	"jellytv-bridge/internal/database"
 	"log"
+
 	"net/http"
 	"os"
 	"os/signal"
@@ -34,8 +36,8 @@ type Handler struct {
 	RiotClient      *apis.LolEsportsClient
 	TwitchClient    *apis.TwitchClient
 	ChannelProvider *channelProvider.ChannelProvider
-	Store           *store.Store
-	Cache           store.Cache
+	Store           *database.Store
+	Cache           cache.Cache
 	Config          RouterConfig
 	Assets          embed.FS
 }

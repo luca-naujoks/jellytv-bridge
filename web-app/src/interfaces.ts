@@ -12,6 +12,7 @@ export interface ErrorInfo {
 export interface IChannel {
     id: string
     name: string
+    login_name: string
     provider: string
     leagues: ILeague[]
     language: string
