@@ -71,7 +71,7 @@ func GenerateGuide(availableChannels []types.Channel, channelProvider providerLo
 
 	for _, ch := range availableChannels {
 		channel := xmlChannel{
-			ChannelId:   ch.LoginName,
+			ChannelId:   ch.ID,
 			DisplayName: ch.Name,
 			Icon: &xmlIcon{
 				Src: ch.IconUrl,
@@ -92,7 +92,7 @@ func GenerateGuide(availableChannels []types.Channel, channelProvider providerLo
 		for _, e := range events {
 			program := xmlProgram{
 				XMLName:     xml.Name{},
-				Channel:     e.Channel,
+				Channel:     channel.ChannelId,
 				Start:       e.Start.Format(xmlTVTimeLayout),
 				Stop:        e.Stop.Format(xmlTVTimeLayout),
 				Title:       e.Title,
