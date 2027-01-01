@@ -86,7 +86,7 @@ func GenerateGuide(availableChannels []types.Channel, channelProvider providerLo
 
 		events, err := provider.GetEvents(ch.ID)
 		if err != nil {
-			return nil, err
+			continue
 		}
 
 		for _, e := range events {
