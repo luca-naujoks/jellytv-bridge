@@ -2,7 +2,6 @@ package database
 
 import (
 	"database/sql"
-	"errors"
 	"fmt"
 	"io/fs"
 	"jellytv-bridge/internal/types"
@@ -39,11 +38,6 @@ func NewSqliteStore(dsn string, migrations fs.FS) (*Store, error) {
 		return nil, err
 	}
 
-	err = initTables(database)
-	if err != nil {
-		return nil, err
-	}
-
 	migrationManager, err := NewMigrationManager(database, migrations)
 	if err != nil {
 		return nil, err
@@ -55,47 +49,4 @@ func NewSqliteStore(dsn string, migrations fs.FS) (*Store, error) {
 	}
 
 	return &Store{db: database}, nil
-}
-
-func initTables(db *sql.DB) error {
-	if db == nil {
-		fmt.Println("Database not jet Initialized")
-		return errors.New("database not jet Initialized")
-	}
-
-	sqlStatements :=
-		[]string{
-			`CREATE TABLE IF NOT EXISTS channels (
-                                        id TEXT PRIMARY KEY,
-                                        name     TEXT NOT NULL,
-                                        language TEXT,
-                                        provider TEXT,
-                                        icon_url TEXT
-);`,
-			`CREATE TABLE IF NOT EXISTS channel_leagues (
-                                               channel_id TEXT NOT NULL,
-                                               league_id TEXT NOT NULL,
-
-                                               PRIMARY KEY (channel_id, league_id),
-
-                                               FOREIGN KEY (channel_id) REFERENCES channels(id) ON DELETE CASCADE,
-                                               FOREIGN KEY (league_id) REFERENCES leagues(id) ON DELETE CASCADE
-);`,
-			`CREATE TABLE IF NOT EXISTS leagues (
-				id TEXT PRIMARY KEY,
-				slug     TEXT,
-                name TEXT,
-                region TEXT,
-                image TEXT
-    );`,
-		}
-
-	for _, statement := range sqlStatements {
-		_, err := db.Exec(statement)
-		if err != nil {
-			return err
-		}
-	}
-
-	return nil
 }
