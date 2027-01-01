@@ -43,7 +43,7 @@ func NewSqliteStore(dsn string, migrations fs.FS) (*Store, error) {
 		return nil, err
 	}
 
-	err = migrationManager.migrationCheck()
+	err = migrationManager.applyOpenMigrations()
 	if err != nil {
 		return nil, err
 	}

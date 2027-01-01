@@ -30,7 +30,7 @@ type migrationEntry struct {
 	ExecutedAt time.Time `json:"executed_at"`
 }
 
-func (m MigrationManager) migrationCheck() error {
+func (m MigrationManager) applyOpenMigrations() error {
 	var openMigrations []os.DirEntry
 
 	fmt.Println("Running Migration Check")
