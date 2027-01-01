@@ -10,17 +10,19 @@ import (
 )
 
 func TestGenerateM3u(t *testing.T) {
-	baseUrl := "https://jellybridge.de/tv/stream/"
+	baseUrl := "https://jellybridge.de"
 	channels := []types.Channel{
 		{
 			ID:       "riotgames",
 			Name:     "Riot Games",
+			Provider: "LoL-Esports",
 			Leagues:  nil,
 			Language: "en",
 			IconUrl:  "https://placeholder.com",
 		}, {
 			ID:       "caedrel",
 			Name:     "Caedrel",
+			Provider: "LoL-Esports",
 			Leagues:  nil,
 			Language: "en",
 			IconUrl:  "https://placeholder.com",
@@ -34,10 +36,9 @@ func TestGenerateM3u(t *testing.T) {
 
 	result := GenerateM3u(channels, baseUrl)
 
-	if !bytes.Equal(bytes.TrimSpace(expected), bytes.TrimSpace(result)) {
-		fmt.Println(expected)
-		fmt.Println(result)
+	fmt.Println(string(result))
 
+	if !bytes.Equal(bytes.TrimSpace(expected), bytes.TrimSpace(result)) {
 		t.Errorf("Generated M3u channel List does not match the expected Result")
 	}
 }

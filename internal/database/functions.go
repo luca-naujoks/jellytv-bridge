@@ -1,4 +1,4 @@
-package store
+package database
 
 import (
 	"context"
@@ -10,7 +10,7 @@ import (
 func (s *Store) GetAll() []types.Channel {
 	var channels []types.Channel
 
-	q := "SELECT id, name, language, provider, icon_url FROM channels"
+	q := "SELECT id, login_name, name, language, provider, icon_url FROM channels"
 
 	rows, err := s.db.Query(q)
 	if err != nil {
@@ -27,7 +27,7 @@ func (s *Store) GetAll() []types.Channel {
 	for rows.Next() {
 		var channel types.Channel
 
-		err = rows.Scan(&channel.ID, &channel.Name, &channel.Language, &channel.Provider, &channel.IconUrl)
+		err = rows.Scan(&channel.ID, &channel.LoginName, &channel.Name, &channel.Language, &channel.Provider, &channel.IconUrl)
 		if err != nil {
 			return nil
 		}
@@ -48,10 +48,10 @@ func (s *Store) GetAll() []types.Channel {
 func (s *Store) GetByID(id string) (types.Channel, error) {
 	var channel types.Channel
 
-	channelQuery := "SELECT id, name, language, icon_url, provider FROM channels WHERE id = ?"
+	channelQuery := "SELECT id, login_name, name, language, icon_url, provider FROM channels WHERE id = ?"
 
 	row := s.db.QueryRow(channelQuery, id)
-	err := row.Scan(&channel.ID, &channel.Name, &channel.Language, &channel.IconUrl, &channel.Provider)
+	err := row.Scan(&channel.ID, &channel.LoginName, &channel.Name, &channel.Language, &channel.IconUrl, &channel.Provider)
 	if err != nil {
 		return types.Channel{}, err
 	}
@@ -64,11 +64,11 @@ func (s *Store) GetByID(id string) (types.Channel, error) {
 }
 
 func (s *Store) Add(channel types.Channel) error {
-	addChannel := "INSERT INTO channels (id, name, language, icon_url, provider)VALUES (? ,? ,? ,?, ?)"
+	addChannel := "INSERT INTO channels (login_name, name, language, icon_url, provider)VALUES (? ,? ,? ,?, ?) RETURNING id"
 	addLeague := "INSERT INTO leagues (id, slug, name, region, image)VALUES (?, ?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET slug = excluded.slug,name = excluded.name,region = excluded.region, image = excluded.image;"
 	addChannelLeagueCon := "INSERT INTO channel_leagues (channel_id, league_id) VALUES (?,?) ON CONFLICT DO NOTHING"
 
-	_, err := s.db.Exec(addChannel, channel.ID, channel.Name, channel.Language, channel.IconUrl, channel.Provider)
+	err := s.db.QueryRow(addChannel, channel.ID, channel.Name, channel.Language, channel.IconUrl, channel.Provider).Scan(&channel.ID)
 	if err != nil {
 		return err
 	}
@@ -92,12 +92,11 @@ func (s *Store) Update(channel types.Channel) error {
 	if err != nil {
 		return err
 	}
-	defer func(tx *sql.Tx) {
 
-	}(tx)
+	defer tx.Rollback()
 
-	updateChannel := "UPDATE channels SET name = ?, language = ?, icon_url = ?, provider= ? WHERE id = ?"
-	_, err = tx.Exec(updateChannel, channel.Name, channel.Language, channel.IconUrl, channel.Provider, channel.ID)
+	updateChannel := "UPDATE channels SET name = ?, login_name = ?, language = ?, icon_url = ?, provider= ? WHERE id = ?"
+	_, err = tx.Exec(updateChannel, channel.Name, channel.LoginName, channel.Language, channel.IconUrl, channel.Provider, channel.ID)
 	if err != nil {
 		return err
 	}
@@ -122,18 +121,7 @@ func (s *Store) Update(channel types.Channel) error {
 		}
 	}
 
-	err = tx.Commit()
-	if err != nil {
-		txErr := tx.Rollback()
-		if txErr != nil {
-			fmt.Println("[SQLite] Error on tx.Rollback()")
-			fmt.Printf("[SQLite] - %s\n", txErr.Error())
-			return txErr
-		}
-		return err
-	}
-
-	return nil
+	return tx.Commit()
 }
 
 func (s *Store) Delete(id string) error {

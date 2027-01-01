@@ -71,7 +71,7 @@ func GenerateGuide(availableChannels []types.Channel, channelProvider providerLo
 
 	for _, ch := range availableChannels {
 		channel := xmlChannel{
-			ChannelId:   ch.ID,
+			ChannelId:   ch.LoginName,
 			DisplayName: ch.Name,
 			Icon: &xmlIcon{
 				Src: ch.IconUrl,
@@ -84,7 +84,7 @@ func GenerateGuide(availableChannels []types.Channel, channelProvider providerLo
 			return nil, err
 		}
 
-		events, err := provider.GetEvents(ch.ID)
+		events, err := provider.GetEvents(ch.LoginName)
 		if err != nil {
 			continue
 		}

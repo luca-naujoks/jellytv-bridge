@@ -3,7 +3,7 @@ package channelProvider
 import (
 	"errors"
 	"fmt"
-	"jellytv-bridge/internal/store"
+	"jellytv-bridge/internal/database"
 	"jellytv-bridge/internal/types"
 	"net/http"
 )
@@ -17,7 +17,7 @@ type ChannelProvider struct{}
 
 var providers = map[string]Provider{}
 
-func InitChannelProvider(config types.MainConfig, store *store.Store) (*ChannelProvider, error) {
+func InitChannelProvider(config types.MainConfig, store *database.Store) (*ChannelProvider, error) {
 	httpClient := http.DefaultClient
 
 	// Register Providers to provider map

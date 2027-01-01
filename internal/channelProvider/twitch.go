@@ -4,7 +4,7 @@ import (
 	"context"
 	"fmt"
 	"jellytv-bridge/internal/apis"
-	"jellytv-bridge/internal/store"
+	"jellytv-bridge/internal/database"
 	"jellytv-bridge/internal/types"
 	"net/http"
 	"time"
@@ -13,10 +13,10 @@ import (
 type TwitchProvider struct {
 	ApplicationUrl string
 	TwitchClient   *apis.TwitchClient
-	Store          *store.Store
+	Store          *database.Store
 }
 
-func NewTwitchProvider(client *http.Client, config types.MainConfig, store *store.Store) TwitchProvider {
+func NewTwitchProvider(client *http.Client, config types.MainConfig, store *database.Store) TwitchProvider {
 	TwitchClient := apis.NewTwitchClient(client, apis.TwitchConfig{
 		TwitchClientId: config.TwitchClientId,
 		UserAgent:      config.TwitchUserAgent,

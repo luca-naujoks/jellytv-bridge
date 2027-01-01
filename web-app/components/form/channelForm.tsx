@@ -22,6 +22,7 @@ export function ChannelForm(props: ChannelFormProps) {
     const [channel, setChannel] = createStore<IChannel>(initialChannel ?? {
         id: "",
         name: "",
+        login_name: "",
         provider: "",
         language: "",
         leagues: [],
@@ -144,10 +145,19 @@ export function ChannelForm(props: ChannelFormProps) {
                         <FormTextInput
                             fieldName={"Channel ID"}
                             value={channel.id}
+                            onInput={(value: string) => {
+                            }}
+                            disabled
+                            placeholder={"d97bfdbcd469546ae868ea5f5a046690"}
+                        />
+                    </div>
+                    <div class="channel-form__row">
+                        <FormTextInput
+                            fieldName={"Login Name"}
+                            value={channel.login_name}
                             onInput={(v) => setChannel((s) => {
-                                s.id = v
+                                s.login_name = v
                             })}
-                            disabled={isEditing}
                             placeholder="riotgames"
                         />
                         <FormTextInput
