@@ -50,10 +50,16 @@ export function ChannelForm(props: ChannelFormProps) {
     async function handleSubmit(event: SubmitEvent) {
         event.preventDefault();
 
-        if (!channel.id.trim() || !channel.name.trim()) {
-            setError("Channel ID and name are required.");
+        if (!channel.login_name.trim()) {
+            setError("The Login Name is required.");
             return;
         }
+
+        if (!channel.name.trim()) {
+            setError("Display Name is required.");
+            return;
+        }
+
 
         setSaving(true);
         setError("");
@@ -85,23 +91,23 @@ export function ChannelForm(props: ChannelFormProps) {
     }
 
     createEffect(
-        () => channel.id.trim(),
-        (id: string) => {
+        () => channel.login_name.trim(),
+        (login_name: string) => {
             if (isEditing) {
                 return
             }
 
             setError("")
 
-            if (!id) return
+            if (!login_name) return
 
             const controller = new AbortController()
 
             const timer = setTimeout(async () => {
                 try {
-                    const twInfo = await jellyTvAPI.getTwitchChannel(id)
+                    const twInfo = await jellyTvAPI.getTwitchChannel(login_name)
 
-                    if (controller.signal.aborted || channel.id.trim() !== id) return;
+                    if (controller.signal.aborted || channel.login_name.trim() !== login_name) return;
 
                     setChannel((s) => {
                         s.name = twInfo.display_name
@@ -145,9 +151,10 @@ export function ChannelForm(props: ChannelFormProps) {
                         <FormTextInput
                             fieldName={"Channel ID"}
                             value={channel.id}
-                            onInput={(value: string) => {
+                            onInput={() => {
                             }}
                             disabled
+                            required={false}
                             placeholder={"d97bfdbcd469546ae868ea5f5a046690"}
                         />
                     </div>
