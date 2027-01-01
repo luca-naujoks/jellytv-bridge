@@ -68,7 +68,7 @@ func (s *Store) Add(channel types.Channel) error {
 	addLeague := "INSERT INTO leagues (id, slug, name, region, image)VALUES (?, ?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET slug = excluded.slug,name = excluded.name,region = excluded.region, image = excluded.image;"
 	addChannelLeagueCon := "INSERT INTO channel_leagues (channel_id, league_id) VALUES (?,?) ON CONFLICT DO NOTHING"
 
-	err := s.db.QueryRow(addChannel, channel.ID, channel.Name, channel.Language, channel.IconUrl, channel.Provider).Scan(&channel.ID)
+	err := s.db.QueryRow(addChannel, channel.LoginName, channel.Name, channel.Language, channel.IconUrl, channel.Provider).Scan(&channel.ID)
 	if err != nil {
 		return err
 	}
